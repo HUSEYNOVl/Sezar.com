@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Accessories - Timeless Elegance, Modern Sophistication</title>
+    <meta name="description" content="Discover premium luxury accessories including Swiss watches, fine jewelry, designer handbags, and premium accessories. Crafted for sophistication.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'serif': ['Playfair Display', 'serif'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        'charcoal': '#2C2C2C',
+                        'ivory': '#F8F6F0',
+                        'taupe': '#D4C4B0',
+                        'rose': '#C9A96E',
+                        'stone': '#4A4A4A'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles */
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(44, 44, 44, 0.3), rgba(201, 169, 110, 0.2)),
+                        url('resources/hero-main.jpg') center/cover no-repeat;
+            min-height: 100vh;
+        }
+        
+        .glass-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(248, 246, 240, 0.9);
+            border-bottom: 1px solid rgba(201, 169, 110, 0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #2C2C2C, #C9A96E);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(44, 44, 44, 0.15);
+        }
+        
+        .product-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(44, 44, 44, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .product-card:hover .product-overlay {
+            opacity: 1;
+        }
+        
+        .cart-notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #2C2C2C;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .cart-notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-content {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .notification-icon {
+            color: #C9A96E;
+            font-weight: bold;
+        }
+        
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        
+        .scroll-animate.animate-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .cart-icon {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        
+        .cart-icon.bounce {
+            animation: bounce 0.6s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        .cart-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(44, 44, 44, 0.15);
+            transform: translateY(-10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+        
+        .cart-dropdown.show {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .cart-item {
+            display: flex;
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .cart-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 1rem;
+        }
+        
+        .cart-item-details {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .cart-item-price {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .quantity-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: #f0f0f0;
+        }
+        
+        .remove-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-left: auto;
+            font-size: 0.8rem;
+        }
+        
+        .hero-carousel .splide__slide {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+        
+        .splide__pagination__page {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            margin: 0 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .splide__pagination__page.is-active {
+            background: #C9A96E;
+            transform: scale(1.2);
+        }
+        
+        .featured-product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(44, 44, 44, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .featured-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(44, 44, 44, 0.15);
+        }
+        
+        .featured-product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .featured-product-card .p-4 {
+            padding: 1rem;
+        }
+        
+        .featured-product-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2C2C2C;
+        }
+        
+        .featured-product-price {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #C9A96E;
+            margin-bottom: 1rem;
+        }
+        
+        .featured-product-btn {
+            width: 100%;
+            background: #2C2C2C;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .featured-product-btn:hover {
+            background: #C9A96E;
+            transform: translateY(-1px);
+        }
+        
+        .newsletter-form {
+            display: flex;
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(44, 44, 44, 0.1);
+        }
+        
+        .newsletter-form input {
+            flex: 1;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .newsletter-form button {
+            background: #C9A96E;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .newsletter-form button:hover {
+            background: #2C2C2C;
+        }
+        
+        .footer {
+            background: #2C2C2C;
+            color: #F8F6F0;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-bg {
+                min-height: 80vh;
+            }
+            
+            .cart-dropdown {
+                width: 280px;
+                right: -10px;
+            }
+            
+            .newsletter-form {
+                flex-direction: column;
+                margin: 0 1rem;
+            }
+            
+            .newsletter-form button {
+                border-radius: 0 0 12px 12px;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans bg-ivory text-charcoal">
+    <!-- Navigation -->
+    <nav class="glass-nav fixed top-0 left-0 right-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <h1 class="text-2xl font-serif font-bold gradient-text">Luxe</h1>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="index.html" class="text-charcoal hover:text-rose transition-colors font-medium">Home</a>
+                        <a href="products.html" class="text-charcoal hover:text-rose transition-colors font-medium">Products</a>
+                        <a href="about.html" class="text-charcoal hover:text-rose transition-colors font-medium">About</a>
+                        <a href="contact.html" class="text-charcoal hover:text-rose transition-colors font-medium">Contact</a>
+                    </div>
+                </div>
+                
+                <!-- Cart & Mobile Menu -->
+                <div class="flex items-center space-x-4">
+                    <!-- Cart -->
+                    <div class="relative">
+                        <button id="cart-toggle" class="cart-icon relative p-2 text-charcoal hover:text-rose transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                            </svg>
+                            <span id="cart-count" class="absolute -top-1 -right-1 bg-rose text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium" style="display: none;">0</span>
+                        </button>
+                        
+                        <!-- Cart Dropdown -->
+                        <div id="cart-dropdown" class="cart-dropdown">
+                            <div class="p-4 border-b border-gray-200">
+                                <h3 class="font-semibold text-charcoal">Shopping Cart</h3>
+                            </div>
+                            <div id="cart-items" class="max-h-64 overflow-y-auto">
+                                <!-- Cart items will be populated by JavaScript -->
+                            </div>
+                            <div class="p-4 border-t border-gray-200">
+                                <div class="flex justify-between items-center mb-3">
+                                    <span class="font-semibold">Total:</span>
+                                    <span id="cart-total" class="font-bold text-rose">$0</span>
+                                </div>
+                                <a href="products.html" class="block w-full bg-charcoal text-white text-center py-2 rounded-lg hover:bg-rose transition-colors">
+                                    View Cart
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-toggle" class="md:hidden p-2 text-charcoal hover:text-rose">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-200" style="display: none;">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="index.html" class="block px-3 py-2 text-charcoal hover:text-rose font-medium">Home</a>
+                <a href="products.html" class="block px-3 py-2 text-charcoal hover:text-rose font-medium">Products</a>
+                <a href="about.html" class="block px-3 py-2 text-charcoal hover:text-rose font-medium">About</a>
+                <a href="contact.html" class="block px-3 py-2 text-charcoal hover:text-rose font-medium">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-charcoal/20 via-transparent to-rose/10"></div>
+        
+        <div class="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
+            <div class="hero-carousel" id="hero-carousel">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <h1 class="hero-title text-5xl md:text-7xl font-serif font-bold mb-6 leading-tight">
+                                Timeless Elegance
+                            </h1>
+                            <p class="text-xl md:text-2xl mb-8 font-light max-w-2xl mx-auto">
+                                Discover our curated collection of luxury accessories crafted for the discerning individual
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                <a href="products.html" class="bg-rose text-white px-8 py-4 rounded-lg font-semibold hover:bg-charcoal transition-all transform hover:scale-105">
+                                    Explore Collection
+                                </a>
+                                <a href="about.html" class="border-2 border-white text-white px-8 py-4 rounded-lg font-semibold hover:bg-white hover:text-charcoal transition-all">
+                                    Our Story
+                                </a>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <h1 class="hero-title text-5xl md:text-7xl font-serif font-bold mb-6 leading-tight">
+                                Swiss Precision
+                            </h1>
+                            <p class="text-xl md:text-2xl mb-8 font-light max-w-2xl mx-auto">
+                                Experience the artistry of Swiss watchmaking with our exclusive timepiece collection
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                <a href="products.html?category=watches" class="bg-rose text-white px-8 py-4 rounded-lg font-semibold hover:bg-charcoal transition-all transform hover:scale-105">
+                                    View Watches
+                                </a>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <h1 class="hero-title text-5xl md:text-7xl font-serif font-bold mb-6 leading-tight">
+                                Fine Jewelry
+                            </h1>
+                            <p class="text-xl md:text-2xl mb-8 font-light max-w-2xl mx-auto">
+                                Adorn yourself with exquisite pieces that capture life's precious moments
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                                <a href="products.html?category=jewelry" class="bg-rose text-white px-8 py-4 rounded-lg font-semibold hover:bg-charcoal transition-all transform hover:scale-105">
+                                    Discover Jewelry
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Featured Collections -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-charcoal mb-6">
+                    Curated Collections
+                </h2>
+                <p class="text-xl text-stone max-w-3xl mx-auto">
+                    Each piece in our collection is carefully selected for its exceptional quality, 
+                    timeless design, and ability to elevate your personal style.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Watches -->
+                <div class="product-card rounded-2xl overflow-hidden cursor-pointer scroll-animate stagger-child" onclick="window.location.href='products.html?category=watches'">
+                    <div class="product-image-container relative">
+                        <img src="https://kimi-web-img.moonshot.cn/img/cstimepieces.com/6e334a4a2e99196e264c70ba4b65144cf2177123.jpg" alt="Luxury Watches" class="product-image w-full h-64 object-cover">
+                        <div class="product-overlay">
+                            <button class="bg-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-charcoal transition-colors mb-3">
+                                Explore Watches
+                            </button>
+                            <p class="text-white text-sm">Swiss Precision</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-serif font-semibold mb-2">Luxury Timepieces</h3>
+                        <p class="text-stone text-sm">Swiss-made watches with timeless elegance</p>
+                    </div>
+                </div>
+                
+                <!-- Jewelry -->
+                <div class="product-card rounded-2xl overflow-hidden cursor-pointer scroll-animate stagger-child" onclick="window.location.href='products.html?category=jewelry'">
+                    <div class="product-image-container relative">
+                        <img src="https://kimi-web-img.moonshot.cn/img/zoom.jewelryimages.net/1318fccd02c293ccfbfe7fa94d5a8a24e3a5fe99.jpg" alt="Fine Jewelry" class="product-image w-full h-64 object-cover">
+                        <div class="product-overlay">
+                            <button class="bg-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-charcoal transition-colors mb-3">
+                                View Jewelry
+                            </button>
+                            <p class="text-white text-sm">Precious Metals</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-serif font-semibold mb-2">Fine Jewelry</h3>
+                        <p class="text-stone text-sm">Exquisite pieces crafted with precious metals</p>
+                    </div>
+                </div>
+                
+                <!-- Handbags -->
+                <div class="product-card rounded-2xl overflow-hidden cursor-pointer scroll-animate stagger-child" onclick="window.location.href='products.html?category=bags'">
+                    <div class="product-image-container relative">
+                        <img src="https://kimi-web-img.moonshot.cn/img/img4.dhresource.com/e25ff777e6cc24f1af44ec9f50f63ec1768e335b.jpg" alt="Designer Handbags" class="product-image w-full h-64 object-cover">
+                        <div class="product-overlay">
+                            <button class="bg-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-charcoal transition-colors mb-3">
+                                Shop Bags
+                            </button>
+                            <p class="text-white text-sm">Premium Leather</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-serif font-semibold mb-2">Designer Handbags</h3>
+                        <p class="text-stone text-sm">Luxury bags crafted from premium leather</p>
+                    </div>
+                </div>
+                
+                <!-- Accessories -->
+                <div class="product-card rounded-2xl overflow-hidden cursor-pointer scroll-animate stagger-child" onclick="window.location.href='products.html?category=accessories'">
+                    <div class="product-image-container relative">
+                        <img src="https://kimi-web-img.moonshot.cn/img/blogdesigneroptics.com/51d9014140dd5025f176022a5c171046c5227e2d.jpg" alt="Premium Accessories" class="product-image w-full h-64 object-cover">
+                        <div class="product-overlay">
+                            <button class="bg-rose text-white px-6 py-3 rounded-lg font-semibold hover:bg-charcoal transition-colors mb-3">
+                                Browse All
+                            </button>
+                            <p class="text-white text-sm">Complete Your Look</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-serif font-semibold mb-2">Premium Accessories</h3>
+                        <p class="text-stone text-sm">Sunglasses, belts, and finishing touches</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="py-20 bg-ivory">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 scroll-animate">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-charcoal mb-6">
+                    Featured Pieces
+                </h2>
+                <p class="text-xl text-stone max-w-3xl mx-auto">
+                    Handpicked selections from our master craftsmen, featuring the finest materials 
+                    and most sophisticated designs of the season.
+                </p>
+            </div>
+            
+            <div id="featured-products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Featured products will be populated by JavaScript -->
+            </div>
+            
+            <div class="text-center mt-12 scroll-animate">
+                <a href="products.html" class="inline-flex items-center bg-charcoal text-white px-8 py-4 rounded-lg font-semibold hover:bg-rose transition-all transform hover:scale-105">
+                    View All Products
+                    <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brand Story Preview -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="scroll-animate">
+                    <img src="resources/hero-about.jpg" alt="Craftsmanship" class="w-full h-96 object-cover rounded-2xl shadow-2xl">
+                </div>
+                
+                <div class="scroll-animate">
+                    <h2 class="text-4xl md:text-5xl font-serif font-bold text-charcoal mb-6">
+                        Crafted with Passion
+                    </h2>
+                    <p class="text-lg text-stone mb-6 leading-relaxed">
+                        For over two decades, we have been curating the world's finest accessories, 
+                        working directly with master craftsmen and renowned ateliers to bring you 
+                        pieces that embody the perfect balance of tradition and innovation.
+                    </p>
+                    <p class="text-lg text-stone mb-8 leading-relaxed">
+                        Each item in our collection tells a story of dedication, precision, and 
+                        uncompromising quality. From the Swiss Alps to the workshops of Milan, 
+                        we seek out those who share our passion for excellence.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-6 mb-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-rose mb-2">20+</div>
+                            <div class="text-sm text-stone">Years of Excellence</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-rose mb-2">50+</div>
+                            <div class="text-sm text-stone">Master Craftsmen</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-rose mb-2">1000+</div>
+                            <div class="text-sm text-stone">Happy Clients</div>
+                        </div>
+                    </div>
+                    
+                    <a href="about.html" class="inline-flex items-center bg-rose text-white px-8 py-4 rounded-lg font-semibold hover:bg-charcoal transition-all transform hover:scale-105">
+                        Discover Our Story
+                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-20 bg-charcoal text-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="scroll-animate">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold mb-6">
+                    Stay in Style
+                </h2>
+                <p class="text-xl text-gray-300 mb-12 max-w-2xl mx-auto">
+                    Be the first to discover new arrivals, exclusive collections, and 
+                    special events. Join our community of discerning individuals.
+                </p>
+                
+                <form id="newsletter-form" class="newsletter-form max-w-md mx-auto">
+                    <input type="email" placeholder="Enter your email address" required class="text-charcoal">
+                    <button type="submit">Subscribe</button>
+                </form>
+                
+                <p class="text-sm text-gray-400 mt-6">
+                    We respect your privacy. Unsubscribe at any time.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-serif font-bold gradient-text mb-4">Luxe Accessories</h3>
+                <p class="text-gray-400 mb-6 max-w-2xl mx-auto">
+                    Curating the world's finest luxury accessories for discerning individuals 
+                    who appreciate quality, craftsmanship, and timeless elegance.
+                </p>
+                
+                <div class="flex justify-center space-x-6 mb-8">
+                    <a href="#" class="text-gray-400 hover:text-rose transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-rose transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001.012.001z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-rose transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+                </div>
+                
+                <div class="border-t border-gray-700 pt-6">
+                    <p class="text-sm text-gray-400">
+                        © 2024 Luxe Accessories. All rights reserved. Crafted with passion for discerning individuals.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quick View Modal -->
+    <div id="quick-view-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4" style="display: none;">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+            <button class="modal-close absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl z-10">×</button>
+            <div id="quick-view-content">
+                <!-- Modal content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="main.js"></script>
+</body>
+</html>
